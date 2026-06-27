@@ -1,0 +1,20 @@
+{
+  "name": "feature-flag-backend",
+  "version": "1.0.0",
+  "description": "Multi-tenant feature flag management system",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "NODE_NO_WARNINGS=1 node src/index.js",
+    "dev": "NODE_NO_WARNINGS=1 nodemon src/index.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.1",
+    "express": "^4.18.2",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.3"
+  }
+}
