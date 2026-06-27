@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Super Admin — FlagKit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <style>
+    :root { --accent:#1e293b; --accent-hover:#334155; --surface:#f1f5f9; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body  { font-family:'Inter',system-ui,sans-serif; background:var(--surface); min-height:100vh; margin:0; }
+
+    /* ── Nav ── */
+    .app-nav { background:var(--accent); padding:0 24px; height:56px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:100; }
+    .nav-brand { font-weight:700; font-size:.95rem; color:#fff; display:flex; align-items:center; gap:8px; }
+    .nav-brand .badge-role { background:rgba(255,255,255,.12); color:#94a3b8; font-size:.7rem; font-weight:500; padding:2px 8px; border-radius:20px; letter-spacing:.02em; }
+    .nav-right { display:flex; align-items:center; gap:12px; }
+    .nav-email { font-size:.78rem; color:#64748b; }
+    .btn-signout { background:transparent; border:1px solid rgba(255,255,255,.15); color:#94a3b8; border-radius:6px; padding:4px 10px; font-size:.78rem; cursor:pointer; display:flex; align-items:center; gap:5px; font-family:inherit; transition:background .15s; }
+    .btn-signout:hover { background:rgba(255,255,255,.08); }
+    .count-pill { background:rgba(255,255,255,.1); color:#94a3b8; font-size:.75rem; padding:2px 10px; border-radius:20px; }
+
+    /* ── Login ── */
+    .login-page { min-height:100vh; display:flex; align-items:center; justify-content:center; background:var(--surface); }
+    .login-box { width:380px; }
+    .login-logo { width:48px; height:48px; background:var(--accent); border-radius:12px; display:flex; align-items:center; justify-content:center; margin-bottom:20px; }
+    .login-title { font-size:1.25rem; font-weight:700; color:#0f172a; margin:0 0 2px; }
+    .login-sub { font-size:.82rem; color:#94a3b8; margin-bottom:28px; }
+
+    /* ── Cards ── */
+    .card { border:1px solid #e2e8f0; border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,.05); background:#fff; }
+
+    /* ── Form elements ── */
+    .form-label { font-size:.8rem; font-weight:500; color:#475569; margin-bottom:4px; }
+    .form-control { border:1px solid #cbd5e1; border-radius:8px; padding:.5rem .875rem; font-size:.875rem; font-family:inherit; transition:border-color .15s,box-shadow .15s; }
+    .form-control:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(30,41,59,.1); outline:none; }
+    .form-control::placeholder { color:#cbd5e1; }
+
+    /* ── Primary button ── */
+    .btn-primary { background:var(--accent); border:none; color:#fff; padding:.5rem 1.25rem; border-radius:8px; font-weight:500; font-size:.875rem; cursor:pointer; font-family:inherit; display:inline-flex; align-items:center; gap:6px; transition:background .15s; white-space:nowrap; }
+    .btn-primary:hover:not(:disabled) { background:var(--accent-hover); }
+    .btn-primary:disabled { opacity:.6; cursor:not-allowed; }
+
+    /* ── Inline error ── */
+    .inline-err { background:#fef2f2; border:1px solid #fecaca; color:#dc2626; border-radius:8px; padding:8px 12px; font-size:.82rem; display:none; margin-bottom:12px; }
+    .inline-err.show { display:block; }
+
+    /* ── Table ── */
+    .data-wrap { border-radius:12px; overflow:hidden; border:1px solid #e2e8f0; box-shadow:0 1px 3px rgba(0,0,0,.05); }
+    .data-wrap table { margin:0; width:100%; border-collapse:collapse; background:#fff; }
+    .data-wrap thead th { background:var(--accent); color:#94a3b8; font-size:.7rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; padding:10px 16px; border:none; }
+    .data-wrap tbody td { padding:13px 16px; font-size:.875rem; border-bottom:1px solid #f1f5f9; vertical-align:middle; }
+    .data-wrap tbody tr:last-child td { border-bottom:none; }
+    .data-wrap tbody tr:hover td { background:#f8fafc; }
+
+    /* ── Avatar ── */
+    .org-avatar { width:30px; height:30px; border-radius:8px; background:#f1f5f9; color:#475569; font-weight:600; font-size:.7rem; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+
+    /* ── Empty state ── */
+    .empty { text-align:center; padding:52px 24px; color:#94a3b8; }
+    .empty i { font-size:2.25rem; margin-bottom:12px; display:block; }
+    .empty p { font-weight:500; font-size:.875rem; color:#64748b; margin:0 0 4px; }
+    .empty small { font-size:.78rem; }
+
+    /* ── Section label ── */
+    .sec-label { font-size:.7rem; font-weight:600; text-transform:uppercase; letter-spacing:.08em; color:#94a3b8; margin-bottom:8px; }
+
+    /* ── Toast ── */
+    .toast-stack { position:fixed; top:16px; right:16px; z-index:9999; display:flex; flex-direction:column; gap:8px; }
+    .toast-item { padding:10px 14px; border-radius:8px; color:#fff; font-size:.835rem; display:flex; align-items:center; gap:8px; box-shadow:0 4px 16px rgba(0,0,0,.16); animation:toastIn .2s ease; min-width:220px; }
+    @keyframes toastIn { from{opacity:0;transform:translateX(16px)} to{opacity:1;transform:none} }
+
+    /* ── Loading ── */
+    .loading-row { text-align:center; padding:28px; color:#94a3b8; font-size:.85rem; display:flex; align-items:center; justify-content:center; gap:8px; }
+  </style>
+</head>
+<body>
+
+<!-- Toast stack -->
+<div class="toast-stack" id="toastStack"></div>
+
+<!-- Nav (hidden until logged in) -->
+<nav class="app-nav d-none" id="appNav">
+  <div class="nav-brand">
+    <i class="bi bi-toggles2" style="color:#94a3b8"></i>
+    FlagKit
+    <span class="badge-role">Super Admin</span>
+    <span class="count-pill d-none" id="countPill"></span>
+  </div>
+  <div class="nav-right">
+    <span class="nav-email">superadmin@system.com</span>
+    <button class="btn-signout" onclick="logout()">
+      <i class="bi bi-box-arrow-right"></i> Sign out
+    </button>
+  </div>
+</nav>
+
+<!-- Login page -->
+<div class="login-page" id="loginPage">
+  <div class="login-box">
+    <div class="login-logo">
+      <i class="bi bi-toggles2 text-white" style="font-size:1.3rem"></i>
+    </div>
+    <p class="login-title">Sign in</p>
+    <p class="login-sub">FlagKit · Super Admin portal</p>
+
+    <div class="inline-err" id="loginErr"></div>
+
+    <div style="margin-bottom:14px">
+      <div class="form-label">Email address</div>
+      <input type="email" id="loginEmail" class="form-control" value="superadmin@system.com"
+        onkeydown="if(event.key==='Enter') document.getElementById('loginPwd').focus()">
+    </div>
+    <div style="margin-bottom:20px">
+      <div class="form-label">Password</div>
+      <input type="password" id="loginPwd" class="form-control" placeholder="••••••••"
+        onkeydown="if(event.key==='Enter') login()">
+    </div>
+    <button class="btn-primary w-100" style="justify-content:center" id="loginBtn" onclick="login()">
+      Sign in
+    </button>
+  </div>
+</div>
+
+<!-- Dashboard -->
+<div class="d-none" id="dashboard">
+  <div style="max-width:720px;margin:0 auto;padding:32px 16px">
+
+    <!-- Create org -->
+    <div class="card p-4 mb-4">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+        <i class="bi bi-building-add" style="color:#94a3b8;font-size:1rem"></i>
+        <span style="font-weight:600;font-size:.9rem;color:#1e293b">New Organization</span>
+      </div>
+      <div class="inline-err" id="createErr"></div>
+      <div style="display:flex;gap:10px">
+        <input type="text" id="orgName" class="form-control" placeholder="e.g. Acme Corp"
+          onkeydown="if(event.key==='Enter') createOrg()" style="flex:1">
+        <button class="btn-primary" id="createBtn" onclick="createOrg()">
+          <i class="bi bi-plus-lg"></i> Create
+        </button>
+      </div>
+    </div>
+
+    <!-- Org list -->
+    <div class="sec-label">All Organizations</div>
+    <div id="orgList"></div>
+  </div>
+</div>
+
+<script>
+  let token = localStorage.getItem('sa_token');
+  if (token) showDash();
+
+  async function login() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const pwd   = document.getElementById('loginPwd').value;
+    const btn   = document.getElementById('loginBtn');
+    const err   = document.getElementById('loginErr');
+    err.classList.remove('show');
+    setBtnLoading(btn, true, 'Signing in…');
+
+    const res  = await api('POST', '/api/auth/super-admin/login', { email, password: pwd });
+    const data = await res.json();
+    setBtnLoading(btn, false, 'Sign in');
+
+    if (!res.ok) { showErr(err, data.error); return; }
+    token = data.token;
+    localStorage.setItem('sa_token', token);
+    showDash();
+  }
+
+  function logout() {
+    localStorage.removeItem('sa_token');
+    token = null;
+    document.getElementById('loginPage').classList.remove('d-none');
+    document.getElementById('dashboard').classList.add('d-none');
+    document.getElementById('appNav').classList.add('d-none');
+    document.getElementById('loginPwd').value = '';
+    document.getElementById('loginErr').classList.remove('show');
+  }
+
+  function showDash() {
+    document.getElementById('loginPage').classList.add('d-none');
+    document.getElementById('dashboard').classList.remove('d-none');
+    document.getElementById('appNav').classList.remove('d-none');
+    loadOrgs();
+  }
+
+  async function loadOrgs() {
+    const el = document.getElementById('orgList');
+    el.innerHTML = `<div class="loading-row"><div class="spinner-border spinner-border-sm"></div> Loading…</div>`;
+
+    const res = await api('GET', '/api/organizations');
+    if (res.status === 401) { logout(); return; }
+    const orgs = await res.json();
+
+    const pill = document.getElementById('countPill');
+    pill.textContent = `${orgs.length} org${orgs.length !== 1 ? 's' : ''}`;
+    pill.classList.remove('d-none');
+
+    if (orgs.length === 0) {
+      el.innerHTML = `
+        <div class="card">
+          <div class="empty">
+            <i class="bi bi-building"></i>
+            <p>No organizations yet</p>
+            <small>Create one above to get started</small>
+          </div>
+        </div>`;
+      return;
+    }
+
+    el.innerHTML = `
+      <div class="data-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Organization</th><th>Created</th></tr>
+          </thead>
+          <tbody>
+            ${orgs.map(o => `
+              <tr>
+                <td style="color:#cbd5e1;width:44px;font-size:.8rem">${o.id}</td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:10px">
+                    <div class="org-avatar">${esc(o.name[0].toUpperCase())}</div>
+                    <span style="font-weight:500;color:#0f172a">${esc(o.name)}</span>
+                  </div>
+                </td>
+                <td style="color:#94a3b8;font-size:.8rem">${fmtDate(o.created_at)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  async function createOrg() {
+    const name = document.getElementById('orgName').value.trim();
+    const err  = document.getElementById('createErr');
+    const btn  = document.getElementById('createBtn');
+    err.classList.remove('show');
+
+    if (!name) { showErr(err, 'Please enter an organization name'); return; }
+
+    setBtnLoading(btn, true, 'Creating…');
+    const res  = await api('POST', '/api/organizations', { name });
+    const data = await res.json();
+    setBtnLoading(btn, false, '<i class="bi bi-plus-lg"></i> Create');
+
+    if (!res.ok) { showErr(err, data.error); return; }
+    document.getElementById('orgName').value = '';
+    toast(`"${data.name}" created`, 'success');
+    loadOrgs();
+  }
+
+  // ── helpers ──
+  async function api(method, url, body) {
+    const opts = { method, headers: { 'Content-Type': 'application/json' } };
+    if (token) opts.headers['Authorization'] = `Bearer ${token}`;
+    if (body)  opts.body = JSON.stringify(body);
+    return fetch(url, opts);
+  }
+
+  function showErr(el, msg) { el.textContent = msg; el.classList.add('show'); }
+
+  function setBtnLoading(btn, on, label) {
+    btn.disabled = on;
+    btn.innerHTML = on ? `<span class="spinner-border spinner-border-sm" style="width:.85rem;height:.85rem;border-width:2px"></span> ${label}` : label;
+  }
+
+  function toast(msg, type) {
+    const colors  = { success:'#16a34a', danger:'#dc2626', info:'#2563eb' };
+    const icons   = { success:'bi-check-circle-fill', danger:'bi-x-circle-fill', info:'bi-info-circle-fill' };
+    const el = document.createElement('div');
+    el.className = 'toast-item';
+    el.style.background = colors[type] || '#1e293b';
+    el.innerHTML = `<i class="bi ${icons[type] || 'bi-info-circle-fill'}"></i><span>${esc(msg)}</span>`;
+    document.getElementById('toastStack').appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+  }
+
+  function esc(s) {
+    return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function fmtDate(dt) {
+    return new Date(dt).toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' });
+  }
+</script>
+</body>
+</html>

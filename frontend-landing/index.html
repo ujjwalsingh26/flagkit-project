@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlagKit — Feature Flag Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --slate: #1e293b;
+      --indigo: #4f46e5;
+      --teal:   #0d9488;
+      --ink:    #0f172a;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #fff;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* ─── Nav ─────────────────────────────────────── */
+    .nav {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      z-index: 10;
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-brand {
+      display: flex; align-items: center; gap: 9px;
+      font-weight: 700; font-size: .95rem; color: #fff;
+      text-decoration: none;
+    }
+    .brand-icon {
+      width: 34px; height: 34px;
+      background: linear-gradient(135deg, #6366f1, #0d9488);
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+    .nav-links { display: flex; gap: 8px; }
+    .nav-link-btn {
+      padding: 7px 16px; border-radius: 8px;
+      font-size: .82rem; font-weight: 500;
+      text-decoration: none; font-family: inherit;
+      border: 1px solid rgba(255,255,255,.18);
+      color: rgba(255,255,255,.75);
+      transition: background .15s, color .15s;
+      cursor: pointer; background: transparent;
+    }
+    .nav-link-btn:hover { background: rgba(255,255,255,.1); color: #fff; }
+
+    /* ─── Hero ────────────────────────────────────── */
+    .hero {
+      background: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 24px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Dot grid */
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: radial-gradient(circle, rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+    }
+
+    /* Glow blobs */
+    .glow-1 {
+      position: absolute; top: -120px; left: 50%;
+      transform: translateX(-50%);
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(79,70,229,.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .glow-2 {
+      position: absolute; bottom: -80px; right: -80px;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(13,148,136,.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-content { position: relative; z-index: 1; max-width: 700px; }
+
+    .hero-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      color: #a5b4fc;
+      padding: 5px 14px; border-radius: 20px;
+      font-size: .78rem; font-weight: 500;
+      margin-bottom: 28px;
+      letter-spacing: .02em;
+    }
+    .hero-chip i { color: #6ee7b7; }
+
+    h1 {
+      font-size: clamp(2.4rem, 5.5vw, 4rem);
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.12;
+      letter-spacing: -.03em;
+      margin-bottom: 20px;
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #a5b4fc 0%, #6ee7b7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 1.05rem;
+      color: #64748b;
+      line-height: 1.65;
+      margin-bottom: 48px;
+      max-width: 520px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Hero stats strip */
+    .hero-stats {
+      display: flex; gap: 32px;
+      justify-content: center;
+      margin-bottom: 56px;
+    }
+    .hero-stat { text-align: center; }
+    .hero-stat-num { font-size: 1.5rem; font-weight: 800; color: #fff; }
+    .hero-stat-label { font-size: .73rem; color: #475569; margin-top: 2px; text-transform: uppercase; letter-spacing: .06em; }
+    .hero-stat-sep { width: 1px; background: rgba(255,255,255,.08); }
+
+    /* Scroll hint */
+    .scroll-hint {
+      position: absolute; bottom: 32px; left: 50%;
+      transform: translateX(-50%);
+      color: #475569; font-size: .78rem;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      animation: bounce 2s infinite;
+    }
+    @keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(5px)} }
+
+    /* ─── Portals ─────────────────────────────────── */
+    .portals-section {
+      background: #f8fafc;
+      padding: 80px 24px;
+    }
+    .section-eyebrow {
+      text-align: center;
+      font-size: .72rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .1em;
+      color: #94a3b8;
+      margin-bottom: 10px;
+    }
+    .section-heading {
+      text-align: center;
+      font-size: 1.75rem; font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 48px;
+    }
+
+    .portal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .portal-card {
+      border-radius: 18px;
+      padding: 36px 28px;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      transition: transform .22s ease, box-shadow .22s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .portal-card::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,.08) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .portal-card:hover { transform: translateY(-6px); box-shadow: 0 20px 48px rgba(0,0,0,.22); }
+
+    .card-sa   { background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%); }
+    .card-adm  { background: linear-gradient(145deg, #4f46e5 0%, #7c3aed 100%); }
+    .card-usr  { background: linear-gradient(145deg, #0d9488 0%, #0891b2 100%); }
+
+    .portal-icon {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.12);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      color: #fff;
+      margin-bottom: 20px;
+    }
+    .portal-role {
+      font-size: .72rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .1em;
+      color: rgba(255,255,255,.5);
+      margin-bottom: 6px;
+    }
+    .portal-title {
+      font-size: 1.15rem; font-weight: 700;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+    .portal-desc {
+      font-size: .825rem;
+      color: rgba(255,255,255,.6);
+      line-height: 1.6;
+      flex: 1;
+      margin-bottom: 28px;
+    }
+    .portal-cta {
+      display: flex; align-items: center; justify-content: space-between;
+      border-top: 1px solid rgba(255,255,255,.1);
+      padding-top: 18px;
+    }
+    .portal-cta-text {
+      font-size: .82rem; font-weight: 600; color: rgba(255,255,255,.85);
+    }
+    .portal-cta-icon {
+      width: 32px; height: 32px;
+      background: rgba(255,255,255,.12);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff;
+      transition: background .15s, transform .15s;
+    }
+    .portal-card:hover .portal-cta-icon { background: rgba(255,255,255,.22); transform: translateX(3px); }
+
+    /* ─── Features ────────────────────────────────── */
+    .features-section { padding: 80px 24px; background: #fff; }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 32px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .feature-item { }
+    .feature-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+      margin-bottom: 16px;
+    }
+    .fi-slate { background: #f1f5f9; color: #475569; }
+    .fi-indigo { background: #eef2ff; color: #4f46e5; }
+    .fi-teal   { background: #f0fdfa; color: #0d9488; }
+    .feature-title { font-size: .95rem; font-weight: 600; color: #0f172a; margin-bottom: 6px; }
+    .feature-desc { font-size: .825rem; color: #64748b; line-height: 1.65; }
+
+    /* ─── Footer ──────────────────────────────────── */
+    footer {
+      background: var(--ink);
+      padding: 32px 40px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 16px;
+    }
+    footer .brand { font-weight: 700; font-size: .9rem; color: #fff; display: flex; align-items: center; gap: 8px; }
+    footer .brand .brand-icon { width: 26px; height: 26px; font-size: .75rem; border-radius: 6px; }
+    footer p { font-size: .78rem; color: #475569; }
+
+    /* ─── Responsive ──────────────────────────────── */
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .hero-stats { gap: 20px; }
+      .hero-stat-sep { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav class="nav">
+  <a href="/" class="nav-brand">
+    <div class="brand-icon"><i class="bi bi-toggles2"></i></div>
+    FlagKit
+  </a>
+  <div class="nav-links">
+    <a href="/super-admin" class="nav-link-btn">Super Admin</a>
+    <a href="/admin" class="nav-link-btn">Admin</a>
+    <a href="/user" class="nav-link-btn">Check Feature</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="glow-1"></div>
+  <div class="glow-2"></div>
+
+  <div class="hero-content">
+    <div class="hero-chip">
+      <i class="bi bi-lightning-charge-fill"></i>
+      Multi-tenant &nbsp;·&nbsp; Real-time &nbsp;·&nbsp; Role-based
+    </div>
+
+    <h1>
+      Ship features<br>
+      <span class="gradient-text">confidently</span>
+    </h1>
+
+    <p class="hero-sub">
+      A feature flag management system that lets every organization
+      control exactly what their users see — without touching code or deployments.
+    </p>
+
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-num">3</div>
+        <div class="hero-stat-label">Role types</div>
+      </div>
+      <div class="hero-stat-sep"></div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">∞</div>
+        <div class="hero-stat-label">Organizations</div>
+      </div>
+      <div class="hero-stat-sep"></div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">&lt;50ms</div>
+        <div class="hero-stat-label">Flag check</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <span>Choose your portal</span>
+    <i class="bi bi-chevron-down"></i>
+  </div>
+</section>
+
+<!-- Portals -->
+<section class="portals-section">
+  <div class="section-eyebrow">Access</div>
+  <h2 class="section-heading">Choose your portal</h2>
+
+  <div class="portal-grid">
+
+    <!-- Super Admin -->
+    <a href="/super-admin" class="portal-card card-sa">
+      <div class="portal-icon"><i class="bi bi-shield-lock-fill"></i></div>
+      <div class="portal-role">Platform</div>
+      <div class="portal-title">Super Admin</div>
+      <div class="portal-desc">
+        Manage the entire platform. Create organizations and oversee the system from a single login.
+      </div>
+      <div class="portal-cta">
+        <span class="portal-cta-text">Open portal</span>
+        <div class="portal-cta-icon"><i class="bi bi-arrow-right"></i></div>
+      </div>
+    </a>
+
+    <!-- Admin -->
+    <a href="/admin" class="portal-card card-adm">
+      <div class="portal-icon"><i class="bi bi-toggles2"></i></div>
+      <div class="portal-role">Organization</div>
+      <div class="portal-title">Admin</div>
+      <div class="portal-desc">
+        Create, enable, and disable feature flags for your organization. Full control over your features.
+      </div>
+      <div class="portal-cta">
+        <span class="portal-cta-text">Open portal</span>
+        <div class="portal-cta-icon"><i class="bi bi-arrow-right"></i></div>
+      </div>
+    </a>
+
+    <!-- User -->
+    <a href="/user" class="portal-card card-usr">
+      <div class="portal-icon"><i class="bi bi-search"></i></div>
+      <div class="portal-role">End User</div>
+      <div class="portal-title">Feature Checker</div>
+      <div class="portal-desc">
+        Look up whether a specific feature is enabled for your organization. Fast and simple.
+      </div>
+      <div class="portal-cta">
+        <span class="portal-cta-text">Check a feature</span>
+        <div class="portal-cta-icon"><i class="bi bi-arrow-right"></i></div>
+      </div>
+    </a>
+
+  </div>
+</section>
+
+<!-- Features -->
+<section class="features-section">
+  <div class="section-eyebrow">Why FlagKit</div>
+  <h2 class="section-heading" style="margin-bottom:48px">Built for multi-tenant SaaS</h2>
+
+  <div class="features-grid">
+    <div class="feature-item">
+      <div class="feature-icon fi-slate"><i class="bi bi-building"></i></div>
+      <div class="feature-title">Per-organization isolation</div>
+      <div class="feature-desc">
+        Every organization has its own set of feature flags. Enabling a flag for Org A never affects Org B.
+      </div>
+    </div>
+    <div class="feature-item">
+      <div class="feature-icon fi-indigo"><i class="bi bi-person-badge"></i></div>
+      <div class="feature-title">Three-tier access model</div>
+      <div class="feature-desc">
+        Super admins own the platform, org admins own their flags, and end users can query flag state — nothing more.
+      </div>
+    </div>
+    <div class="feature-item">
+      <div class="feature-icon fi-teal"><i class="bi bi-lightning-charge"></i></div>
+      <div class="feature-title">Real-time, no cache</div>
+      <div class="feature-desc">
+        Flag checks hit the database directly. Toggle a flag and it's live for every user check in under 50ms.
+      </div>
+    </div>
+    <div class="feature-item">
+      <div class="feature-icon fi-slate"><i class="bi bi-shield-check"></i></div>
+      <div class="feature-title">JWT authentication</div>
+      <div class="feature-desc">
+        Custom auth built from scratch — no third-party providers. Short-lived tokens, bcrypt passwords.
+      </div>
+    </div>
+    <div class="feature-item">
+      <div class="feature-icon fi-indigo"><i class="bi bi-key"></i></div>
+      <div class="feature-title">Slug-style flag keys</div>
+      <div class="feature-desc">
+        Flag keys like <code style="background:#eef2ff;padding:1px 5px;border-radius:4px;font-size:.82em">dark-mode</code> or <code style="background:#eef2ff;padding:1px 5px;border-radius:4px;font-size:.82em">beta-ui</code> are scoped per org — no global namespace collisions.
+      </div>
+    </div>
+    <div class="feature-item">
+      <div class="feature-icon fi-teal"><i class="bi bi-hdd-stack"></i></div>
+      <div class="feature-title">Zero-dependency storage</div>
+      <div class="feature-desc">
+        Uses Node's built-in SQLite module. No external database to install, configure, or maintain.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="brand">
+    <div class="brand-icon"><i class="bi bi-toggles2"></i></div>
+    FlagKit
+  </div>
+  <p>Multi-tenant feature flag management &nbsp;·&nbsp; Built with Node.js + SQLite</p>
+</footer>
+
+</body>
+</html>

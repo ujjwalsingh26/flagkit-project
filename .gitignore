@@ -1,0 +1,14 @@
+# Database
+data/
+
+# Dependencies
+node_modules/
+
+# Environment
+.env
+
+# macOS
+.DS_Store
+
+# Editor
+.claude/
